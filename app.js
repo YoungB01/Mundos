@@ -143,5 +143,168 @@ if($('#blessAttackCreate'))$('#blessAttackCreate').onclick=()=>{window.__mundusB
 $('#main').querySelectorAll('[data-skill][data-grade]').forEach(el=>el.onclick=()=>{c().skills[el.dataset.skill]=el.dataset.grade;save();render()});$('#main').querySelectorAll('[data-inventory-tab]').forEach(el=>el.onclick=()=>{inventoryTab=el.dataset.inventoryTab;weaponPicker=false;protectionPicker=false;render()});$('#main').querySelectorAll('[data-open-weapon-picker]').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();weaponPicker=true;protectionPicker=false;render()});$('#main').querySelectorAll('[data-toggle-weapon-modifier]').forEach(el=>el.onclick=()=>{let w=c().weapons[Number(el.dataset.toggleWeaponModifier)];if(!w)return;w.modifierEnabled=!w.modifierEnabled;save();render()});$('#main').querySelectorAll('[data-open-protection-picker]').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();protectionPicker=true;weaponPicker=false;render()});$('#main').querySelectorAll('[data-close-protection-picker]').forEach(el=>el.onclick=()=>{protectionPicker=false;render()});$('#main').querySelectorAll('[data-toggle-protection]').forEach(el=>el.onclick=()=>{let item=c().protection[Number(el.dataset.toggleProtection)];if(!item)return;item.equipped=item.equipped===false;save();render()});$('#main').querySelectorAll('[data-add-official-protection]').forEach(el=>el.onclick=()=>{try{let ch=c();ch.protection=Array.isArray(ch.protection)?ch.protection:[];ch.protection.push({name:el.dataset.addOfficialProtection,quantity:1,slot:el.dataset.slot,armor:Number(el.dataset.def),penalty:el.dataset.pen,property:el.dataset.prop,level:Number(el.dataset.level),weight:0,description:'Proteção oficial — PDF 213',equipped:false});save();render();protectionPicker=true;weaponPicker=false;render()}catch(err){console.error('Falha ao adicionar proteção:',err);alert('Não foi possível adicionar a proteção. Erro: '+err.message)}});let protectionSearch=$('#protectionSearch');if(protectionSearch)protectionSearch.oninput=()=>{let pop=$('#catalogPopover');if(pop)pop.querySelectorAll('.improvement-list .record').forEach(row=>row.classList.toggle('hide',!row.textContent.toLowerCase().includes(protectionSearch.value.toLowerCase())))};$('#main').querySelectorAll('[data-close-weapon-picker]').forEach(el=>el.onclick=()=>{weaponPicker=false;render()});$('#main').querySelectorAll('[data-add-official-weapon]').forEach(el=>el.onclick=()=>{try{let ch=c();ch.weapons=Array.isArray(ch.weapons)?ch.weapons:[];ch.weapons.push({name:el.dataset.addOfficialWeapon,quantity:1,type:el.dataset.group,damage:el.dataset.damage,critical:el.dataset.crit,properties:el.dataset.props,damageType:el.dataset.dtype,attribute:'FOR',weaponLevel:0,weight:0,description:'Arsenal de Mundus — PDF 210–212',improvements:[],enchantments:[]});save();render();weaponPicker=true;protectionPicker=false;render()}catch(err){console.error('Falha ao adicionar arma:',err);alert('Não foi possível adicionar a arma. Erro: '+err.message)}});let weaponSearch=$('#weaponSearch');if(weaponSearch)weaponSearch.oninput=()=>{let pop=$('#catalogPopover');if(pop)pop.querySelectorAll('.improvement-list .record').forEach(row=>row.classList.toggle('hide',!row.textContent.toLowerCase().includes(weaponSearch.value.toLowerCase())))};$('#main').querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>{try{let k=el.dataset.add;if(['equipment','inventory','protection','weapons'].includes(k)){c()[k] ||= [];c()[k].push(k==='protection'?{name:'Proteção nova',quantity:1,slot:'Torso',armor:0,weight:0,description:'',equipped:false}:k==='weapons'?{name:'Arma nova',type:'Corpo a corpo',damage:'',attribute:'FOR',weaponLevel:0,modifierEnabled:false,improvements:[],enchantments:[]}:{name:'Item novo',quantity:1,category:'Consumível',weight:0,description:''});}else{c()[k] ||= [];c()[k].push({name:'Registro novo',type:k,description:'',requirements:'',cost:'',action:'',range:'',circle:'',trail:'',destination:document.getElementById('catalogDestination')?.value||'Bênção'});}save();render();refreshInventoryList();}catch(err){console.error('Falha ao criar registro:',err);alert('Não foi possível criar. Erro: '+err.message);}});$('#main').querySelectorAll('[data-use-power]').forEach(el=>el.onclick=()=>usePower(el.dataset.usePower,el.dataset.pageRef));['limitComplex','limitSimple','limitReaction','limitBonus'].forEach(id=>{let el=$('#'+id);if(el)el.onchange=()=>{let key={limitComplex:'complex',limitSimple:'simple',limitReaction:'reaction',limitBonus:'bonus'}[id];c().usage.limits[key]=Math.max(0,Number(el.value)||0);save();render();};});if($('#resetTurn'))$('#resetTurn').onclick=resetTurn;if($('#resetScene'))$('#resetScene').onclick=resetScene;$('#main').querySelectorAll('[data-catalog-expand]').forEach(el=>el.onclick=()=>{let k=el.dataset.catalogExpand,step=k==='blessing'?20:40;catalogView[k]=Math.min(catalogView[k]+step,MUNDUSCATALOG[k==='blessing'?'blessingPassives':k].length);render()});$('#main').querySelectorAll('[data-catalog-add]').forEach(el=>el.onclick=()=>{let type=el.dataset.catalogAdd,id=Number(el.dataset.id),src=type==='passive'?MUNDUSCATALOG.passives.find(a=>a.number===id&&a.specialty===el.dataset.spec):MUNDUSCATALOG.blessingPassives.find(a=>a.number===id&&a.category===el.dataset.category);if(!src)return;let issues=catalogCheck(src,type);if(issues.length){alert('Validação: '+issues.join('\n'));return;}let target=c().passives;c().passives.push({...src,category:type,destination:document.getElementById('catalogDestination')?.value||'Bênção'});save();render();});$('#main').querySelectorAll('[data-addfrom]').forEach(el=>el.onclick=()=>{let k=el.dataset.addfrom,i=+el.dataset.i,src=k==='catalog'?state.catalog[i]:c()[k][i],dest=k==='catalog'?'abilities':k;c()[dest].push({...src});save();render()});let sr=$('#searchRecords');if(sr)sr.oninput=()=>$('#main').querySelectorAll('.record').forEach(el=>el.classList.toggle('hide',!el.textContent.toLowerCase().includes(sr.value.toLowerCase())));let cs=$('#catalogSearch');if(cs)cs.oninput=()=>$('#main').querySelectorAll('.record').forEach(el=>el.classList.toggle('hide',!el.textContent.toLowerCase().includes(cs.value.toLowerCase())));if($('#catalogTemplate'))$('#catalogTemplate').onclick=()=>download({format:'mundus-catalog-v1',records:[]},'mundus-catalogo-modelo.json');if($('#catalogAdd'))$('#catalogAdd').onclick=()=>{state.catalog.push({name:'Novo registro',type:'Talento',description:''});save();render()};let bs=$('#bookSearch'),bc=$('#bookChapter');if(bs&&bc){const run=()=>{let q=bs.value.toLowerCase().trim(),chapter=bc.value;let hits=q?BOOKPAGES.filter(p=>(chapter==='all'||BOOKDATA.sections.some(sec=>sec.title===chapter&&p.page>=sec.start&&p.page<=sec.end))&&p.text.toLowerCase().includes(q)).slice(0,50):[];$('#bookResults').innerHTML=hits.map(p=>`<div class=record><b>PDF ${p.page}</b><p>${esc(p.text.slice(0,1600))}${p.text.length>1600?'…':''}</p></div>`).join('')||(q?'<p>Nenhum resultado.</p>':'<p>Digite um termo para pesquisar o livro inteiro.</p>')};bs.oninput=run;bc.onchange=run;run()};let rs=['rollSkill','rollDie','rollDT','rollExtra'];if(rs.every(id=>$('#'+id))){const calc=()=>{let skill=$('#rollSkill').value,d=Number($('#rollDie').value),dt=Number($('#rollDT').value),extra=Number($('#rollExtra').value),bonus=skillBonus(skill),total=d+bonus+extra;$('#rollResult').innerHTML=`<b>${esc(skill)}</b>: ${d} + ${bonus>=0?'+':''}${bonus} prof/atributo + ${extra>=0?'+':''}${extra} circunstancial = <strong>${total}</strong> vs DT ${dt} · <strong>${total>=dt?'SUCESSO':'FALHA'}</strong>`};rs.forEach(id=>$('#'+id).oninput=calc);$('#rollSkill').onchange=calc;calc()}let ts=$('#trailCatalogSearch'),tg=$('#trailGroupFilter');const filterTrails=()=>{if(!$('#trailCatalog'))return;let q=(ts?.value||'').toLowerCase(),g=tg?.value||'all';$('#trailCatalog').querySelectorAll('.record').forEach(el=>el.classList.toggle('hide',!(el.textContent.toLowerCase().includes(q)&&(g==='all'||el.dataset.group===g))))};if(ts)ts.oninput=filterTrails;if(tg)tg.onchange=filterTrails;let rf=$('#raceFilter');if(rf)rf.onchange=()=>{c().race=rf.value;c().racial=racial(rf.value);save();render()};$('#main').querySelectorAll('[data-select-race]').forEach(el=>el.onclick=()=>{c().race=el.dataset.selectRace;c().racial=racial(c().race);save();render()});let os=$('#searchRecords');if(os)os.oninput=()=>$('#main').querySelectorAll('.record').forEach(el=>el.classList.toggle('hide',!el.textContent.toLowerCase().includes(os.value.toLowerCase())));if($('#improvementPopover'))bindImprovementPopup();if($('#enchantmentPopover'))bindEnchantmentPopup();}
 $('#newCharacter').onclick=()=>{state.characters.push(blank());state.active=state.characters.length-1;save();render()};$('#saveButton').onclick=save;$('#exportButton').onclick=()=>download(state,'mundus-backup.json');$('#importButton').onclick=()=>{let f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{let file=f.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let d=JSON.parse(reader.result);if(d.characters)state=d;else if(d.format==='mundus-catalog-v1')state.catalog=d.records||[];else throw Error('format');if(!state.characters?.length)state.characters=[blank()];state.active=Math.min(state.active||0,state.characters.length-1);save();render()}catch{alert('Arquivo JSON inválido ou formato não reconhecido.')}};reader.readAsText(file)};f.click()};$('#printButton').onclick=()=>window.print();function bindEnchantmentPopup(){let pop=$('#enchantmentPopover');if(!pop)return;pop.querySelectorAll('[data-close-enchantments]').forEach(b=>b.onclick=()=>{enchantmentPopup.weapon=null;render()});pop.querySelectorAll('[data-enchantment-category]').forEach(b=>b.onclick=()=>{enchantmentPopup.category=b.dataset.enchantmentCategory;render();bindEnchantmentPopup()});pop.querySelectorAll('[data-apply-enchantment]').forEach(b=>b.onclick=()=>{let w=c().weapons[enchantmentPopup.weapon];if(!w)return;w.enchantments ||= [];w.enchantments[Number(b.dataset.slot)]={name:b.dataset.applyEnchantment,description:b.dataset.description,category:enchantmentPopup.category};save();render();bindEnchantmentPopup()});}
 function bindImprovementPopup(){let pop=$('#improvementPopover');if(!pop)return;pop.querySelectorAll('[data-close-improvements]').forEach(b=>b.onclick=()=>{improvementPopup.weapon=null;render()});pop.querySelectorAll('[data-improvement-category]').forEach(b=>b.onclick=()=>{improvementPopup.category=b.dataset.improvementCategory;render();bindImprovementPopup()});pop.querySelectorAll('[data-apply-improvement]').forEach(b=>b.onclick=()=>{let w=c().weapons[improvementPopup.weapon];if(!w)return;w.improvements ||= [];w.improvements[Number(b.dataset.slot)]={name:b.dataset.applyImprovement,description:b.dataset.description,category:improvementPopup.category};save();render();bindImprovementPopup()});let head=$('#improvementDrag');if(head){let drag=false,sx=0,sy=0,ox=improvementPopup.x,oy=improvementPopup.y;head.onmousedown=e=>{if(e.target.closest('button'))return;drag=true;sx=e.clientX;sy=e.clientY;ox=improvementPopup.x;oy=improvementPopup.y;e.preventDefault()};document.onmousemove=e=>{if(!drag)return;improvementPopup.x=Math.max(0,ox+e.clientX-sx);improvementPopup.y=Math.max(0,oy+e.clientY-sy);pop.style.left=improvementPopup.x+'px';pop.style.top=improvementPopup.y+'px'};document.onmouseup=()=>drag=false;head.ontouchstart=e=>{if(e.target.closest('button'))return;let t=e.touches[0];drag=true;sx=t.clientX;sy=t.clientY;ox=improvementPopup.x;oy=improvementPopup.y};head.ontouchmove=e=>{if(!drag)return;let t=e.touches[0];improvementPopup.x=Math.max(0,ox+t.clientX-sx);improvementPopup.y=Math.max(0,oy+t.clientY-sy);pop.style.left=improvementPopup.x+'px';pop.style.top=improvementPopup.y+'px';e.preventDefault()};head.ontouchend=()=>drag=false}}
-render();
+/* MUNDUS AUTH — Supabase email/password; local session only on each device. */
+const MUNDUS_SUPABASE_URL='https://epbeuqzsapggvlsacwyk.supabase.co';
+const MUNDUS_SUPABASE_KEY='sb_publishable_-NUSMif9ORI0x0D7fzzzug_f98UQ7mZ';
+let mundusSupabase=null, mundusAuthSession=null, mundusAuthMode='login', mundusAuthBusy=false;
+function mundusAuthMessage(message,isError=false){
+ const el=document.getElementById('mundusAuthMessage');
+ if(el){el.textContent=message||'';el.style.color=isError?'#ff9b9b':'#b7e3c2';}
+}
+function mundusAuthPanel(mode){
+ mundusAuthMode=mode;
+ const overlay=document.getElementById('mundusAuthOverlay');
+ if(!overlay)return;
+ const title=document.getElementById('mundusAuthTitle');
+ const intro=document.getElementById('mundusAuthIntro');
+ const name=document.getElementById('mundusAuthNameField');
+ const confirm=document.getElementById('mundusAuthConfirmField');
+ const submit=document.getElementById('mundusAuthSubmit');
+ const forgot=document.getElementById('mundusAuthForgot');
+ const back=document.getElementById('mundusAuthBack');
+ const password=document.getElementById('mundusAuthPassword');
+ const email=document.getElementById('mundusAuthEmail');
+ const isReset=mode==='reset';
+ title.textContent=isReset?'Criar nova senha':mode==='signup'?'Criar conta Mundus':'Entrar no Mundus';
+ intro.textContent=isReset?'Escolha uma nova senha para sua conta.':mode==='signup'?'Crie sua conta para acessar suas fichas em seus dispositivos.':'Entre para acessar suas fichas e campanhas.';
+ name.hidden=mode!=='signup';confirm.hidden=mode!=='signup';forgot.hidden=mode!=='login';back.hidden=mode==='login';
+ submit.textContent=isReset?'Salvar nova senha':mode==='signup'?'Criar conta':'Entrar';
+ password.autocomplete=isReset?'new-password':mode==='login'?'current-password':'new-password';
+ password.placeholder=isReset?'Nova senha':'Senha';
+ email.parentElement.hidden=isReset;
+ document.getElementById('mundusAuthConfirm').required=mode==='signup';
+ password.required=true;
+ mundusAuthMessage('');
+ overlay.hidden=false;
+}
+function mundusAuthBuild(){
+ if(document.getElementById('mundusAuthOverlay'))return;
+ const style=document.createElement('style');
+ style.textContent=`
+ #mundusAuthOverlay{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;background:rgba(10,8,12,.96);overflow:auto}
+ #mundusAuthOverlay[hidden]{display:none!important}
+ .mundus-auth-card{width:min(100%,440px);padding:26px;border:1px solid #806744;border-radius:16px;background:linear-gradient(145deg,#29222d,#17141b);box-shadow:0 22px 80px #0009;color:#eadfc9}
+ .mundus-auth-card h1{margin:0 0 8px;color:#c5a265;font:30px Georgia,serif}
+ .mundus-auth-card p{color:#b8a78d;line-height:1.5}
+ .mundus-auth-card label{display:block;margin:13px 0 5px;color:#d7c7ae;font-size:13px}
+ .mundus-auth-card input{width:100%;padding:12px;border-radius:8px;border:1px solid #65513e;background:#17141b;color:#eadfc9}
+ .mundus-auth-card button{margin-top:15px;width:100%;padding:11px}
+ .mundus-auth-card .auth-link{background:transparent;border:0;color:#d9bd82;text-decoration:underline;padding:5px}
+ #mundusAuthMessage{min-height:22px;font-size:13px;margin:12px 0 0}
+ #mundusAccountBar{position:fixed;z-index:9998;top:10px;right:12px;display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid #594735;border-radius:10px;background:#211b25eF;color:#eadfc9;font:12px system-ui}
+ #mundusAccountBar[hidden]{display:none!important}
+ #mundusAccountBar button{padding:5px 9px;font-size:12px}
+ @media(max-width:600px){#mundusAccountBar{top:auto;bottom:8px;right:8px;left:8px;justify-content:space-between}}
+ `;
+ document.head.appendChild(style);
+ const overlay=document.createElement('div');overlay.id='mundusAuthOverlay';overlay.hidden=true;
+ overlay.innerHTML=`<section class="mundus-auth-card" role="dialog" aria-modal="true" aria-labelledby="mundusAuthTitle">
+ <h1 id="mundusAuthTitle">Entrar no Mundus</h1><p id="mundusAuthIntro">Entre para acessar suas fichas e campanhas.</p>
+ <form id="mundusAuthForm" novalidate>
+ <div id="mundusAuthNameField" hidden><label for="mundusAuthName">Nome do jogador</label><input id="mundusAuthName" maxlength="80" autocomplete="name" placeholder="Como deseja aparecer nas fichas?"></div>
+ <div><label for="mundusAuthEmail">E-mail</label><input id="mundusAuthEmail" type="email" autocomplete="email" required placeholder="voce@exemplo.com"></div>
+ <div><label for="mundusAuthPassword">Senha</label><input id="mundusAuthPassword" type="password" minlength="8" required autocomplete="current-password" placeholder="Senha"></div>
+ <div id="mundusAuthConfirmField" hidden><label for="mundusAuthConfirm">Confirmar senha</label><input id="mundusAuthConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Repita a senha"></div>
+ <div id="mundusAuthMessage" role="status" aria-live="polite"></div>
+ <button id="mundusAuthSubmit" type="submit">Entrar</button>
+ </form>
+ <button id="mundusAuthForgot" class="auth-link" type="button">Esqueci minha senha</button>
+ <button id="mundusAuthBack" class="auth-link" type="button" hidden>Voltar para entrar</button>
+ <button id="mundusAuthSwitch" class="auth-link" type="button">Criar uma conta</button>
+ </section>`;
+ document.body.appendChild(overlay);
+ const bar=document.createElement('div');bar.id='mundusAccountBar';bar.hidden=true;
+ bar.innerHTML='<span id="mundusAccountEmail"></span><button id="mundusAuthSignOut" type="button">Sair</button>';
+ document.body.appendChild(bar);
+ document.getElementById('mundusAuthForm').addEventListener('submit',mundusAuthSubmit);
+ document.getElementById('mundusAuthForgot').onclick=mundusAuthForgot;
+ document.getElementById('mundusAuthBack').onclick=()=>mundusAuthPanel('login');
+ document.getElementById('mundusAuthSwitch').onclick=()=>mundusAuthPanel(mundusAuthMode==='signup'?'login':'signup');
+ document.getElementById('mundusAuthSignOut').onclick=mundusAuthSignOut;
+}
+function mundusAuthSetSession(session){
+ mundusAuthSession=session||null;
+ const overlay=document.getElementById('mundusAuthOverlay'),bar=document.getElementById('mundusAccountBar');
+ if(mundusAuthSession){
+  if(overlay)overlay.hidden=true;
+  if(bar)bar.hidden=false;
+  const label=document.getElementById('mundusAccountEmail');
+  if(label)label.textContent=mundusAuthSession.user?.email||'Conta conectada';
+ }else{
+  if(bar)bar.hidden=true;
+  if(overlay)mundusAuthPanel('login');
+ }
+}
+function mundusAuthLoadSdk(){
+ return new Promise((resolve,reject)=>{
+  if(window.supabase?.createClient){resolve();return;}
+  const existing=document.querySelector('script[data-mundus-supabase]');
+  if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return;}
+  const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';script.async=true;script.dataset.mundusSupabase='1';
+  script.onload=resolve;script.onerror=()=>reject(new Error('Não foi possível carregar o módulo seguro de autenticação.'));
+  document.head.appendChild(script);
+ });
+}
+async function mundusAuthSubmit(event){
+ event.preventDefault();if(mundusAuthBusy||!mundusSupabase)return;
+ const email=document.getElementById('mundusAuthEmail').value.trim().toLowerCase();
+ const password=document.getElementById('mundusAuthPassword').value;
+ const name=document.getElementById('mundusAuthName').value.trim();
+ const confirm=document.getElementById('mundusAuthConfirm').value;
+ if(mundusAuthMode!=='reset'&&!email){mundusAuthMessage('Informe um e-mail válido.',true);return;}
+ if(password.length<8){mundusAuthMessage('A senha precisa ter pelo menos 8 caracteres.',true);return;}
+ if(mundusAuthMode==='signup'&&password!==confirm){mundusAuthMessage('As senhas não coincidem.',true);return;}
+ mundusAuthBusy=true;const button=document.getElementById('mundusAuthSubmit');button.disabled=true;button.textContent='Aguarde…';
+ try{
+  let result;
+  if(mundusAuthMode==='signup'){
+   result=await mundusSupabase.auth.signUp({email,password,options:{data:{display_name:name||email.split('@')[0]}}});
+   if(result.error)throw result.error;
+   if(result.data.session){mundusAuthSetSession(result.data.session);mundusAuthMessage('Conta criada com sucesso.');}
+   else{mundusAuthPanel('login');mundusAuthMessage('Conta criada. Agora entre com seu e-mail e senha.');}
+  }else if(mundusAuthMode==='reset'){
+   result=await mundusSupabase.auth.updateUser({password});
+   if(result.error)throw result.error;
+   mundusAuthSetSession(result.data.session||mundusAuthSession);
+   mundusAuthMessage('Senha atualizada com sucesso.');
+  }else{
+   result=await mundusSupabase.auth.signInWithPassword({email,password});
+   if(result.error)throw result.error;
+   mundusAuthSetSession(result.data.session);
+  }
+ }catch(error){mundusAuthMessage(error.message||'Não foi possível concluir. Tente novamente.',true);}
+ finally{mundusAuthBusy=false;button.disabled=false;button.textContent=mundusAuthMode==='reset'?'Salvar nova senha':mundusAuthMode==='signup'?'Criar conta':'Entrar';}
+}
+async function mundusAuthForgot(){
+ if(!mundusSupabase)return;
+ const email=document.getElementById('mundusAuthEmail').value.trim().toLowerCase();
+ if(!email){mundusAuthMessage('Informe seu e-mail no campo acima para receber o link.',true);return;}
+ try{
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await mundusSupabase.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error)throw error;
+  mundusAuthMessage('Se o endereço estiver cadastrado, enviaremos um link de recuperação. Confira também o spam.');
+ }catch(error){mundusAuthMessage(error.message||'Não foi possível solicitar a recuperação.',true);}
+}
+async function mundusAuthSignOut(){
+ try{const {error}=await mundusSupabase.auth.signOut({scope:'local'});if(error)throw error;mundusAuthSetSession(null);}
+ catch(error){alert('Não foi possível sair desta sessão: '+(error.message||'erro desconhecido'));}
+}
+async function initMundusAuth(){
+ mundusAuthBuild();mundusAuthPanel('login');
+ try{
+  await mundusAuthLoadSdk();
+  mundusSupabase=window.supabase.createClient(MUNDUS_SUPABASE_URL,MUNDUS_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  mundusSupabase.auth.onAuthStateChange((event,session)=>{
+   if(event==='PASSWORD_RECOVERY'){mundusAuthSession=session;mundusAuthPanel('reset');}
+   else if(event==='SIGNED_OUT'||event==='SIGNED_IN'||event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION'){mundusAuthSetSession(session);}
+  });
+  const {data,error}=await mundusSupabase.auth.getSession();if(error)throw error;
+  const recovery=window.location.hash.includes('type=recovery')||new URLSearchParams(window.location.search).get('type')==='recovery';
+  if(recovery&&data.session){mundusAuthSession=data.session;mundusAuthPanel('reset');}
+  else mundusAuthSetSession(data.session);
+ }catch(error){mundusAuthMessage('Falha ao iniciar autenticação: '+(error.message||'verifique a conexão.'),true);}
+}
+
+initMundusAuth();
 })();
